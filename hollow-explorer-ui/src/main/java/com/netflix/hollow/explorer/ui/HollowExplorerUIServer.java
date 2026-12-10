@@ -57,6 +57,10 @@ public class HollowExplorerUIServer {
         server.stop();
     }
 
+    public int getPort() {
+        return server.getPort();
+    }
+
     public HollowExplorerUI getUI() {
         return ui;
     }

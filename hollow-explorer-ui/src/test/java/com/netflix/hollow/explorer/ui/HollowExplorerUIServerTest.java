@@ -6,7 +6,7 @@ import org.junit.Test;
 public class HollowExplorerUIServerTest {
     @Test
     public void test() throws Exception {
-        HollowExplorerUIServer server = new HollowExplorerUIServer(new HollowReadStateEngine(), 7890);
+        HollowExplorerUIServer server = new HollowExplorerUIServer(new HollowReadStateEngine(), 0);
 
         server.start();
         server.stop();
@@ -14,7 +14,7 @@ public class HollowExplorerUIServerTest {
 
     @Test
     public void testBackwardsCompatibiltyWithJettyImplementation() throws Exception {
-        com.netflix.hollow.explorer.ui.jetty.HollowExplorerUIServer server = new com.netflix.hollow.explorer.ui.jetty.HollowExplorerUIServer(new HollowReadStateEngine(), 7890);
+        com.netflix.hollow.explorer.ui.jetty.HollowExplorerUIServer server = new com.netflix.hollow.explorer.ui.jetty.HollowExplorerUIServer(new HollowReadStateEngine(), 0);
 
         server.start();
         server.stop();

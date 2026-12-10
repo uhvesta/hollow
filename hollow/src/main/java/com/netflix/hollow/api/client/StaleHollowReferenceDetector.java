@@ -113,10 +113,10 @@ public class StaleHollowReferenceDetector {
         }
     }
 
-    public void startMonitoring() {
+    public synchronized void startMonitoring() {
         if (monitor == null) {
-            daemonThread(new Monitor(this), getClass(), "monitor")
-                    .start();
+            monitor = daemonThread(new Monitor(this), getClass(), "monitor");
+            monitor.start();
         }
     }
 
@@ -133,12 +133,13 @@ public class StaleHollowReferenceDetector {
         }
 
         public void run() {
-            while (ref.get() != null) {
+            while (ref.get() != null && !Thread.currentThread().isInterrupted()) {
 
                 try {
                     Thread.sleep(HOUSEKEEPING_INTERVAL);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
+                    break;
                 }
                 StaleHollowReferenceDetector parent = ref.get();
                 if (parent != null) {

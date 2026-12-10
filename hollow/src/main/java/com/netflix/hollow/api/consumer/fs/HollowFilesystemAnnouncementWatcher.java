@@ -17,18 +17,17 @@
 package com.netflix.hollow.api.consumer.fs;
 
 import static com.netflix.hollow.core.util.Threads.daemonThread;
-import static java.nio.file.Files.getLastModifiedTime;
 import static java.util.concurrent.Executors.newScheduledThreadPool;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.api.producer.fs.HollowFilesystemAnnouncer;
 import java.io.BufferedReader;
+import java.io.Closeable;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.FileTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledExecutorService;
@@ -37,7 +36,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.AnnouncementWatcher {
+public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.AnnouncementWatcher, Closeable {
 
     private static final Logger log = Logger.getLogger(HollowFilesystemAnnouncementWatcher.class.getName());
 
@@ -48,7 +47,7 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
     private final ScheduledFuture<?> watchFuture;
     private boolean ownedExecutor;
 
-    private long latestVersion;
+    private volatile long latestVersion;
 
     /**
      * Creates a file system announcement watcher.
@@ -82,14 +81,18 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
     }
 
     @Override
-    protected void finalize() throws Throwable {
-        super.finalize();
-
+    public void close() {
         watchFuture.cancel(true);
 
         if (ownedExecutor) {
             executor.shutdownNow();
         }
+    }
+
+    @Override
+    protected void finalize() throws Throwable {
+        super.finalize();
+        close();
     }
 
     private ScheduledFuture setupWatch() {
@@ -118,7 +121,6 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
     }
 
     static class Watch implements Runnable {
-        private FileTime previousFileTime = FileTime.from(0, TimeUnit.MILLISECONDS);
         private final WeakReference<HollowFilesystemAnnouncementWatcher> ref;
 
         Watch(HollowFilesystemAnnouncementWatcher watcher) {
@@ -132,16 +134,11 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
                 if (watcher != null) {
                     if (!Files.isReadable(watcher.announcePath)) return;
 
-                    FileTime lastModifiedTime = getLastModifiedTime(watcher.announcePath);
-                    if (lastModifiedTime.compareTo(previousFileTime) > 0) {
-                        previousFileTime = lastModifiedTime;
-
-                        long currentVersion = watcher.readLatestVersion();
-                        if (watcher.latestVersion != currentVersion) {
-                            watcher.latestVersion = currentVersion;
-                            for (HollowConsumer consumer : watcher.subscribedConsumers)
-                                consumer.triggerAsyncRefresh();
-                        }
+                    long currentVersion = watcher.readLatestVersion();
+                    if (watcher.latestVersion != currentVersion) {
+                        watcher.latestVersion = currentVersion;
+                        for (HollowConsumer consumer : watcher.subscribedConsumers)
+                            consumer.triggerAsyncRefresh();
                     }
                 }
             } catch (Exception ex) {

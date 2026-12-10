@@ -13,7 +13,6 @@ import org.junit.Test;
 
 public class HollowDiffUITest {
 
-    private static final int PORT = 17777;
     private static final String DIFF_PATH = "diff";
 
     private HollowDiffUIServer server;
@@ -21,7 +20,7 @@ public class HollowDiffUITest {
     @Before
     public void init() throws Exception {
         HollowDiff testDiff = new FakeHollowDiffGenerator().createFakeDiff();
-        server = new HollowDiffUIServer(PORT);
+        server = new HollowDiffUIServer(0);
         server.addDiff(DIFF_PATH, testDiff);
         server.start();
     }
@@ -57,7 +56,7 @@ public class HollowDiffUITest {
     }
 
     private String fetch(String path) throws Exception {
-        URL url = new URL("http://localhost:" + PORT + path);
+        URL url = new URL("http://localhost:" + server.getPort() + path);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
         try (Scanner scanner = new Scanner(conn.getInputStream(), "UTF-8").useDelimiter("\\A")) {

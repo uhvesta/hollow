@@ -54,7 +54,7 @@ public class HollowClientUpdater {
 
     private final HollowUpdatePlanner planner;
     private final CompletableFuture<Long> initialLoad;
-    private boolean forceDoubleSnapshot = false;
+    private volatile boolean forceDoubleSnapshot = false;
     private final FailedTransitionTracker failedTransitionTracker;
     private final StaleHollowReferenceDetector staleReferenceDetector;
 
