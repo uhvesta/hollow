@@ -53,6 +53,7 @@ tasks.register('compileMainProtos', Exec) {
     def protoIncludeDir = file("${buildDir}/protobuf-includes")
 
     inputs.dir(protoSrcDir)
+    inputs.dir(protoIncludeDir)
     inputs.files(configurations.protocBinary)
     outputs.dir(protoOutputDir)
 
@@ -85,8 +86,11 @@ tasks.named('sourcesJar').configure {
     dependsOn compileMainProtos
 }
 
-// Ensure proto compilation happens before license check
+// Ensure proto compilation happens before license check/format
 tasks.named('licenseMain').configure {
+    dependsOn compileMainProtos
+}
+tasks.named('licenseFormatMain').configure {
     dependsOn compileMainProtos
 }
 
@@ -110,6 +114,7 @@ tasks.register('compileTestProtos', Exec) {
 
     inputs.dir(protoSrcDir)
     inputs.dir(mainProtoDir)
+    inputs.dir(protoIncludeDir)
     inputs.files(configurations.protocBinary)
     outputs.dir(protoOutputDir)
 

@@ -319,12 +319,15 @@ public class HollowConsumer {
         if (announcementWatcher != null)
             throw new UnsupportedOperationException("Cannot trigger refresh to specified version when a HollowConsumer.AnnouncementWatcher is present");
 
+        refreshLock.writeLock().lock();
         try {
             updater.updateTo(versionInfo);
         } catch (Error | RuntimeException e) {
             throw e;
         } catch (Throwable t) {
             throw new RuntimeException(t);
+        } finally {
+            refreshLock.writeLock().unlock();
         }
     }
 

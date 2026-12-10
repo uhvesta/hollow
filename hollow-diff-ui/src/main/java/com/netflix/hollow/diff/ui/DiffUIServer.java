@@ -22,4 +22,5 @@ import com.netflix.hollow.ui.UIServer;
 
 public interface DiffUIServer extends UIServer {
        HollowDiffUI addDiff(String diffPath, HollowDiff diff, String fromBlobName, String toBlobName);
+       int getPort();
 }

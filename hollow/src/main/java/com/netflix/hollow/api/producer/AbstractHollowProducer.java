@@ -832,8 +832,8 @@ abstract class AbstractHollowProducer {
                     if (metricsCollector != null) {
                         metricsCollector.collect(metrics);
                     }
+                    artifacts.markSnapshotPublishComplete();
                 }
-                artifacts.markSnapshotPublishComplete();
             });
         } catch (Throwable t) {
             cf.completeExceptionally(t);

@@ -54,11 +54,11 @@ class HollowDataHolder {
 
     private TypeFilter filter;
 
-    private HollowAPI currentAPI;
+    private volatile HollowAPI currentAPI;
 
     private WeakReference<HollowHistoricalStateDataAccess> priorHistoricalDataAccess;
 
-    private long currentVersion = HollowConstants.VERSION_NONE;
+    private volatile long currentVersion = HollowConstants.VERSION_NONE;
 
     HollowDataHolder(HollowReadStateEngine stateEngine,
                             HollowAPIFactory apiFactory,

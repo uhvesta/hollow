@@ -52,4 +52,8 @@ public class HollowDiffUIServer {
         server.stop();
     }
 
+    public int getPort() {
+        return server.getPort();
+    }
+
 }

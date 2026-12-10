@@ -66,6 +66,10 @@ public class HollowUIWebServer {
         server.start();
     }
 
+    public int getPort() {
+        return server != null ? server.getAddress().getPort() : port;
+    }
+
     public void join() throws InterruptedException {
         executor.join();
     }
