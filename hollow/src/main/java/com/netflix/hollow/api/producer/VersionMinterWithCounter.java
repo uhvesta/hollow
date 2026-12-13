@@ -21,6 +21,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A {@link VersionMinter}, which combines a timestamp with a repeating 3-digit sequence number
@@ -29,7 +30,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class VersionMinterWithCounter implements VersionMinter {
 
-    private static AtomicInteger versionCounter = new AtomicInteger();
+    private static final AtomicInteger versionCounter = new AtomicInteger();
+    private static final AtomicLong lastVersion = new AtomicLong();
 
     /**
      * Create a new state version.<p>
@@ -41,12 +43,18 @@ public class VersionMinterWithCounter implements VersionMinter {
      * @return a new state version
      */
     public long mint() {
+        return mint(System.currentTimeMillis());
+    }
+
+    long mint(long currentTimeMillis) {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
         dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-        String formattedDate = dateFormat.format(new Date());
+        String formattedDate = dateFormat.format(new Date(currentTimeMillis));
 
-        String versionStr = formattedDate + String.format("%03d", versionCounter.incrementAndGet() % 1000);
+        int counter = Math.floorMod(versionCounter.incrementAndGet(), 1000);
+        String versionStr = formattedDate + String.format("%03d", counter);
+        long candidate = Long.parseLong(versionStr);
 
-        return Long.parseLong(versionStr);
+        return lastVersion.updateAndGet(prev -> Math.max(prev + 1, candidate));
     }
 }
